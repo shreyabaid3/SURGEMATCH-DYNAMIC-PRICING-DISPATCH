@@ -1,0 +1,108 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SurgeMatch Dashboard</title>
+<style>
+  body { font-family: Segoe UI, Arial, sans-serif; background: #0f1117; color: #e8e8e8; margin: 0; padding: 40px; }
+  h1 { color: #4ade80; }
+  .card { background: #1a1d29; border-radius: 10px; padding: 20px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.4); }
+  h2 { margin-top: 0; color: #93c5fd; font-size: 18px; }
+  label { display: block; margin-top: 8px; font-size: 13px; color: #aaa; }
+  input, select { width: 100%; padding: 6px; margin-top: 2px; background: #0f1117; color: #fff; border: 1px solid #333; border-radius: 4px; box-sizing: border-box; }
+  button { margin-top: 14px; padding: 10px 18px; background: #4ade80; color: #0f1117; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+  button:hover { background: #22c55e; }
+  pre { background: #0f1117; padding: 12px; border-radius: 6px; overflow-x: auto; margin-top: 12px; color: #93c5fd; font-size: 13px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+</style>
+</head>
+<body>
+
+<h1>SurgeMatch Dashboard</h1>
+
+<div class="card">
+  <h2>1. Surge Pricing Prediction</h2>
+  <div class="grid">
+    <div><label>Hour (0-23)</label><input id="hour" type="number" value="20"></div>
+    <div><label>Day of Week (0-6)</label><input id="day_of_week" type="number" value="5"></div>
+    <div><label>Is Weekend (0/1)</label><input id="is_weekend" type="number" value="1"></div>
+    <div><label>Is Peak Hour (0/1)</label><input id="is_peak_hour" type="number" value="1"></div>
+    <div><label>Demand</label><input id="demand" type="number" value="40"></div>
+    <div><label>Supply</label><input id="supply" type="number" value="15"></div>
+    <div><label>Weather (0=clear,1=rain,2=storm)</label><input id="weather" type="number" value="2"></div>
+    <div><label>Distance (km)</label><input id="distance_km" type="number" value="3.5" step="0.1"></div>
+  </div>
+  <button onclick="predictSurge()">Predict Surge</button>
+  <pre id="surgeResult">Result will appear here...</pre>
+</div>
+
+<div class="card">
+  <h2>2. Dispatch Batch Matching</h2>
+  <div class="grid">
+    <div><label>Number of Orders</label><input id="num_orders" type="number" value="500"></div>
+    <div><label>Number of Partners</label><input id="num_partners" type="number" value="200"></div>
+  </div>
+  <button onclick="runDispatch()">Run Dispatch Batch</button>
+  <pre id="dispatchResult">Result will appear here...</pre>
+</div>
+
+<div class="card">
+  <h2>3. Eco Points Ledger</h2>
+  <div class="grid">
+    <div><label>User ID</label><input id="user_id" value="shreya_test"></div>
+    <div><label>KM Saved</label><input id="km_saved" type="number" value="3.5" step="0.1"></div>
+  </div>
+  <button onclick="creditEcoPoints()">Credit Eco Points</button>
+  <button onclick="checkBalance()">Check Balance</button>
+  <pre id="ecoResult">Result will appear here...</pre>
+</div>
+
+<script>
+async function predictSurge() {
+  const body = {
+    hour: parseInt(document.getElementById('hour').value),
+    day_of_week: parseInt(document.getElementById('day_of_week').value),
+    is_weekend: parseInt(document.getElementById('is_weekend').value),
+    is_peak_hour: parseInt(document.getElementById('is_peak_hour').value),
+    demand: parseInt(document.getElementById('demand').value),
+    supply: parseInt(document.getElementById('supply').value),
+    weather: parseInt(document.getElementById('weather').value),
+    distance_km: parseFloat(document.getElementById('distance_km').value),
+  };
+  const res = await fetch('/predict_surge', {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+  });
+  document.getElementById('surgeResult').textContent = JSON.stringify(await res.json(), null, 2);
+}
+
+async function runDispatch() {
+  const body = {
+    num_orders: parseInt(document.getElementById('num_orders').value),
+    num_partners: parseInt(document.getElementById('num_partners').value),
+  };
+  const res = await fetch('/dispatch_batch', {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+  });
+  document.getElementById('dispatchResult').textContent = JSON.stringify(await res.json(), null, 2);
+}
+
+async function creditEcoPoints() {
+  const body = {
+    user_id: document.getElementById('user_id').value,
+    km_saved: parseFloat(document.getElementById('km_saved').value),
+  };
+  const res = await fetch('/credit_eco_points', {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+  });
+  document.getElementById('ecoResult').textContent = JSON.stringify(await res.json(), null, 2);
+}
+
+async function checkBalance() {
+  const userId = document.getElementById('user_id').value;
+  const res = await fetch('/eco_balance/' + userId);
+  document.getElementById('ecoResult').textContent = JSON.stringify(await res.json(), null, 2);
+}
+</script>
+
+</body>
+</html>
